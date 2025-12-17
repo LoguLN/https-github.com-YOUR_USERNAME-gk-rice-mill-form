@@ -13,6 +13,7 @@ export const formOptions = {
     { id: 'elevator', label: 'Elevator / எலிவேட்டர்' },
     { id: 'boiler', label: 'Boiler Tank / போய்லர் டேங்க்' },
     { id: 'conveyor', label: 'Conveyor / கன்வேயர்' },
+    { id: 'tote-bin', label: 'Tote Bin / டோட் பின்' },
     { id: 'custom-fab', label: 'Custom Fabrication / தனிப்பயன் தயாரிப்பு' },
   ],
   batchType: [
