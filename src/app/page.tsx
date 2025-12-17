@@ -28,6 +28,7 @@ export default function Home() {
                 <Mail className="h-4 w-4" />
                 <span>gkicbe5@gmail.com</span>
               </a>
+               <GKLogo className="h-12 w-auto hidden sm:block" />
             </div>
           </div>
         </div>
