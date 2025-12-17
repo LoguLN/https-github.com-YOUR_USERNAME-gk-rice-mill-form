@@ -378,7 +378,7 @@ export function RequirementForm() {
         </Card>
         
         <Card>
-          <SectionHeader icon={<Truck className="h-6 w-6" />} title="8. Delivery & Installation / டெலிவரி & நிறுவுதல்" />
+          <SectionHeader icon={<Truck className="h-6 w-6" />} title="8. Delivery &amp; Installation / டெலிவரி &amp; நிறுவுதல்" />
           <CardContent className="grid sm:grid-cols-2 gap-6">
             <FormField control={form.control} name="expectedDeliveryDate" render={({ field }) => (
                 <FormItem className="flex flex-col">
@@ -428,47 +428,7 @@ export function RequirementForm() {
         </Card>
         
         <Card>
-          <SectionHeader icon={<Gem className="h-6 w-6" />} title="9. Quality & Finish / தரம் & ஃபினிஷ்" />
-          <CardContent className="grid sm:grid-cols-2 gap-6">
-            <FormField control={form.control} name="surfaceFinish" render={() => (
-                <FormItem>
-                  <FormLabel>Surface Finish / மேற்பரப்பு ஃபினிஷ்</FormLabel>
-                  <div className="space-y-3 pt-2">
-                    {formOptions.surfaceFinish.map((item) => (
-                      <FormField key={item.id} control={form.control} name="surfaceFinish" render={({ field }) => (
-                        <FormItem key={item.id} className="flex flex-row items-start space-x-3 space-y-0">
-                          <FormControl><Checkbox checked={field.value?.includes(item.id)} onCheckedChange={(checked) => checked ? field.onChange([...field.value, item.id]) : field.onChange(field.value?.filter((v) => v !== item.id))} /></FormControl>
-                          <FormLabel className="font-normal">{item.label}</FormLabel>
-                        </FormItem>
-                      )} />
-                    ))}
-                  </div>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField control={form.control} name="qualityStandard" render={() => (
-                <FormItem>
-                  <FormLabel>Quality Standard / தர நிலை</FormLabel>
-                  <div className="space-y-3 pt-2">
-                    {formOptions.qualityStandard.map((item) => (
-                      <FormField key={item.id} control={form.control} name="qualityStandard" render={({ field }) => (
-                        <FormItem key={item.id} className="flex flex-row items-start space-x-3 space-y-0">
-                          <FormControl><Checkbox checked={field.value?.includes(item.id)} onCheckedChange={(checked) => checked ? field.onChange([...field.value, item.id]) : field.onChange(field.value?.filter((v) => v !== item.id))} /></FormControl>
-                          <FormLabel className="font-normal">{item.label}</FormLabel>
-                        </FormItem>
-                      )} />
-                    ))}
-                  </div>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </CardContent>
-        </Card>
-        
-        <Card>
-          <SectionHeader icon={<PenSquare className="h-6 w-6" />} title="10. Additional Requirements / கூடுதல் தேவைகள்" />
+          <SectionHeader icon={<PenSquare className="h-6 w-6" />} title="9. Additional Requirements / கூடுதல் தேவைகள்" />
           <CardContent>
             <FormField control={form.control} name="specialInstructions" render={({ field }) => (
               <FormItem>
@@ -481,7 +441,7 @@ export function RequirementForm() {
         </Card>
         
         <Card>
-          <SectionHeader icon={<CheckCircle className="h-6 w-6" />} title="11. Confirmation / உறுதிப்படுத்தல்" />
+          <SectionHeader icon={<CheckCircle className="h-6 w-6" />} title="10. Confirmation / உறுதிப்படுத்தல்" />
           <CardContent className="space-y-4">
              <FormField control={form.control} name="confirmDetails" render={({ field }) => (
                 <FormItem className="flex flex-row items-start space-x-3 space-y-0">
