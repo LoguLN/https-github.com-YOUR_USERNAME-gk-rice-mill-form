@@ -36,15 +36,6 @@ export default function SummaryPage() {
     }
   }, [router]);
 
-  if (!summaryData) {
-    return (
-      <div className="flex flex-col items-center justify-center min-h-screen bg-background p-4">
-        <p className="text-muted-foreground mb-4">Loading submission data...</p>
-        <Button onClick={() => router.push("/")}>Go back to Form</Button>
-      </div>
-    );
-  }
-
   const renderValue = (key: keyof StoredRequirementFormValues, value: any) => {
     if (value instanceof Date) {
       return value.toLocaleDateString();
@@ -74,31 +65,58 @@ export default function SummaryPage() {
     return value || 'N/A';
   };
   
-  const formattedData: { [key: string]: { label: string, value: any } } = {
-    customerName: { label: "Customer Name", value: summaryData.customerName },
-    companyName: { label: "Company Name", value: summaryData.companyName },
-    mobileNumber: { label: "Mobile Number", value: summaryData.mobileNumber },
-    email: { label: "Email ID", value: summaryData.email },
-    siteLocation: { label: "Site Location", value: summaryData.siteLocation },
-    district: { label: "District", value: summaryData.district },
-    state: { label: "State", value: summaryData.state },
-    projectType: { label: "Project Type", value: renderValue('projectType', summaryData.projectType) },
-    components: { label: "Components", value: renderValue('components', summaryData.components) },
-    dailyCapacity: { label: "Daily Capacity", value: summaryData.dailyCapacity },
-    hourlyCapacity: { label: "Hourly Capacity", value: summaryData.hourlyCapacity },
-    batchType: { label: "Batch Type", value: renderValue('batchType', summaryData.batchType) },
-    materialType: { label: "Material Type", value: renderValue('materialType', summaryData.materialType) },
-    thickness: { label: "Thickness", value: renderValue('thickness', summaryData.thickness) },
-    otherThickness: { label: "Other Thickness", value: summaryData.otherThickness },
-    hasDrawings: { label: "Has Drawings", value: renderValue('hasDrawings', summaryData.hasDrawings) },
-    drawings: { label: "Drawing Files", value: renderValue('drawings', summaryData.drawings) },
-    designResponsibility: { label: "Design Responsibility", value: renderValue('designResponsibility', summaryData.designResponsibility) },
-    expectedDeliveryDate: { label: "Expected Delivery Date", value: summaryData.expectedDeliveryDate ? new Date(summaryData.expectedDeliveryDate).toLocaleDateString() : 'N/A' },
-    installationRequired: { label: "Installation Required", value: renderValue('installationRequired', summaryData.installationRequired) },
-    siteReady: { label: "Site Ready", value: renderValue('siteReady', summaryData.siteReady) },
-    specialInstructions: { label: "Special Instructions", value: summaryData.specialInstructions },
+  const formattedData: { [key: string]: { label: string, value: any } } = React.useMemo(() => {
+    if (!summaryData) return {};
+    return {
+      customerName: { label: "Customer Name", value: summaryData.customerName },
+      companyName: { label: "Company Name", value: summaryData.companyName },
+      mobileNumber: { label: "Mobile Number", value: summaryData.mobileNumber },
+      email: { label: "Email ID", value: summaryData.email },
+      siteLocation: { label: "Site Location", value: summaryData.siteLocation },
+      district: { label: "District", value: summaryData.district },
+      state: { label: "State", value: summaryData.state },
+      projectType: { label: "Project Type", value: renderValue('projectType', summaryData.projectType) },
+      components: { label: "Components", value: renderValue('components', summaryData.components) },
+      dailyCapacity: { label: "Daily Capacity", value: summaryData.dailyCapacity },
+      hourlyCapacity: { label: "Hourly Capacity", value: summaryData.hourlyCapacity },
+      batchType: { label: "Batch Type", value: renderValue('batchType', summaryData.batchType) },
+      materialType: { label: "Material Type", value: renderValue('materialType', summaryData.materialType) },
+      thickness: { label: "Thickness", value: renderValue('thickness', summaryData.thickness) },
+      otherThickness: { label: "Other Thickness", value: summaryData.otherThickness },
+      hasDrawings: { label: "Has Drawings", value: renderValue('hasDrawings', summaryData.hasDrawings) },
+      drawings: { label: "Drawing Files", value: renderValue('drawings', summaryData.drawings) },
+      designResponsibility: { label: "Design Responsibility", value: renderValue('designResponsibility', summaryData.designResponsibility) },
+      expectedDeliveryDate: { label: "Expected Delivery Date", value: summaryData.expectedDeliveryDate ? new Date(summaryData.expectedDeliveryDate).toLocaleDateString() : 'N/A' },
+      installationRequired: { label: "Installation Required", value: renderValue('installationRequired', summaryData.installationRequired) },
+      siteReady: { label: "Site Ready", value: renderValue('siteReady', summaryData.siteReady) },
+      specialInstructions: { label: "Special Instructions", value: summaryData.specialInstructions },
+    };
+  }, [summaryData]);
+
+  const handleShareEmail = () => {
+    const emailTo = "bdt3.gkicbe@gmail.com,marketing.gkindustries@gmail.com";
+    const subject = `New Requirement Submission: ${summaryData?.companyName || summaryData?.customerName}`;
+    const body = Object.entries(formattedData)
+      .map(([key, { label, value }]) => {
+        if (value && value !== 'N/A') {
+          return `${label}: ${value}`;
+        }
+        return null;
+      })
+      .filter(Boolean)
+      .join('\n');
+    
+    window.location.href = `mailto:${emailTo}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   };
 
+  if (!summaryData) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-screen bg-background p-4">
+        <p className="text-muted-foreground mb-4">Loading submission data...</p>
+        <Button onClick={() => router.push("/")}>Go back to Form</Button>
+      </div>
+    );
+  }
 
   return (
     <div className="bg-background min-h-screen">
@@ -164,8 +182,9 @@ export default function SummaryPage() {
                   ))}
                 </TableBody>
               </Table>
-              <div className="mt-8 flex justify-end gap-4">
+              <div className="mt-8 flex justify-end gap-4 flex-wrap">
                  <Button variant="outline" onClick={() => window.print()}>Print or Save as PDF</Button>
+                 <Button variant="outline" onClick={handleShareEmail}>Share via Email</Button>
                 <Button onClick={() => router.push("/")}>Submit Another Response</Button>
               </div>
             </CardContent>
