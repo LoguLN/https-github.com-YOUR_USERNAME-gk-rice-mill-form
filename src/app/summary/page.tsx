@@ -94,7 +94,7 @@ export default function SummaryPage() {
   }, [summaryData]);
 
   const handleShareEmail = () => {
-    const emailTo = "bdt3.gkicbe@gmail.com,marketing.gkindustries@gmail.com";
+    const emailTo = "bdt3.gkicbe@gmail.com";
     const subject = `New Requirement Submission: ${summaryData?.companyName || summaryData?.customerName}`;
     const body = Object.entries(formattedData)
       .map(([key, { label, value }]) => {
