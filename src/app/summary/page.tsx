@@ -10,47 +10,54 @@ import type { RequirementFormValues } from "@/lib/schema";
 import { GKLogo } from "@/components/logo";
 import { Phone, Mail } from "lucide-react";
 
+type StoredRequirementFormValues = Omit<RequirementFormValues, 'drawings'> & {
+    drawings?: { name: string; size: number; type: string }[];
+};
+
+
 const getLabel = (options: { id: string; label: string }[], id: string) => {
   return options.find(opt => opt.id === id)?.label || id;
 };
 
 export default function SummaryPage() {
   const router = useRouter();
-  const [summaryData, setSummaryData] = React.useState<RequirementFormValues | null>(null);
+  const [summaryData, setSummaryData] = React.useState<StoredRequirementFormValues | null>(null);
 
   React.useEffect(() => {
     const data = sessionStorage.getItem("submissionData");
     if (data) {
-      setSummaryData(JSON.parse(data));
-      // Optional: Clear the data from sessionStorage after reading it
-      // sessionStorage.removeItem("submissionData");
-    } else {
-      // If no data, maybe redirect to home
-      // router.push('/');
+      try {
+        setSummaryData(JSON.parse(data));
+      } catch (error) {
+        console.error("Failed to parse submission data from sessionStorage", error);
+        // Handle broken data, maybe redirect or show an error
+        router.push('/');
+      }
     }
   }, [router]);
 
   if (!summaryData) {
     return (
       <div className="flex flex-col items-center justify-center min-h-screen bg-background p-4">
-        <p className="text-muted-foreground mb-4">No submission data found.</p>
-        <Button onClick={() => router.push("/")}>Go to Form</Button>
+        <p className="text-muted-foreground mb-4">Loading submission data...</p>
+        <Button onClick={() => router.push("/")}>Go back to Form</Button>
       </div>
     );
   }
 
-  const renderValue = (key: keyof RequirementFormValues, value: any) => {
+  const renderValue = (key: keyof StoredRequirementFormValues, value: any) => {
     if (value instanceof Date) {
       return value.toLocaleDateString();
     }
     if (Array.isArray(value)) {
+        if (key === 'drawings') {
+            return value.map((f: any) => f.name).join(', ');
+        }
        let options: { id: string; label: string; }[] = [];
        if (key === 'projectType') options = formOptions.projectType;
        if (key === 'components') options = formOptions.components;
        if (key === 'materialType') options = formOptions.materialType;
        if (key === 'thickness') options = formOptions.thickness;
-       if (key === 'surfaceFinish') options = formOptions.surfaceFinish;
-       if (key === 'qualityStandard') options = formOptions.qualityStandard;
        
        return value.map(id => getLabel(options, id)).join(', ');
     }
@@ -63,9 +70,6 @@ export default function SummaryPage() {
     }
      if (key === 'hasDrawings' || key === 'installationRequired' || key === 'siteReady') {
         return value === 'yes' ? 'Yes / ஆம்' : 'No / இல்லை';
-    }
-    if (key === 'drawings' && value) {
-        return Array.from(value).map((f: any) => f.name).join(', ');
     }
     return value || 'N/A';
   };
@@ -87,7 +91,7 @@ export default function SummaryPage() {
     thickness: { label: "Thickness", value: renderValue('thickness', summaryData.thickness) },
     otherThickness: { label: "Other Thickness", value: summaryData.otherThickness },
     hasDrawings: { label: "Has Drawings", value: renderValue('hasDrawings', summaryData.hasDrawings) },
-    drawings: { label: "Drawing Files", value: summaryData.drawings ? Array.from(summaryData.drawings).map((file: any) => file.name).join(', ') : 'N/A' },
+    drawings: { label: "Drawing Files", value: renderValue('drawings', summaryData.drawings) },
     designResponsibility: { label: "Design Responsibility", value: renderValue('designResponsibility', summaryData.designResponsibility) },
     expectedDeliveryDate: { label: "Expected Delivery Date", value: summaryData.expectedDeliveryDate ? new Date(summaryData.expectedDeliveryDate).toLocaleDateString() : 'N/A' },
     installationRequired: { label: "Installation Required", value: renderValue('installationRequired', summaryData.installationRequired) },
