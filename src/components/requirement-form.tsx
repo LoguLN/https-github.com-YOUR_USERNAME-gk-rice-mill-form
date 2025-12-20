@@ -6,6 +6,8 @@ import type { RequirementFormValues } from "@/lib/schema";
 import { RequirementFormSchema } from "@/lib/schema";
 import { useToast } from "@/hooks/use-toast";
 import { submitRequirement } from "@/app/actions";
+import { useRouter } from "next/navigation";
+
 
 import * as React from "react";
 import {
@@ -76,6 +78,7 @@ const SectionHeader = ({
 
 export function RequirementForm() {
   const { toast } = useToast();
+  const router = useRouter();
   const [isPending, startTransition] = React.useTransition();
 
   const form = useForm<RequirementFormValues>({
@@ -87,7 +90,7 @@ export function RequirementForm() {
       thickness: [],
       surfaceFinish: [],
       qualityStandard: [],
-      drawings: [],
+      drawings: undefined,
       hasDrawings: "no",
       installationRequired: "no",
       siteReady: "no",
@@ -101,14 +104,25 @@ export function RequirementForm() {
 
   function onSubmit(data: RequirementFormValues) {
     startTransition(async () => {
+      // For file uploads, we need to handle them differently for sessionStorage
+      const dataToStore = {
+        ...data,
+        drawings: data.drawings ? Array.from(data.drawings).map(file => ({ name: file.name, size: file.size, type: file.type })) : []
+      };
+
       const result = await submitRequirement(data);
       if (result.success) {
-        toast({
-          title: "Success / வெற்றி",
-          description:
-            "Your requirement has been submitted successfully. / உங்கள் தேவை வெற்றிகரமாக சமர்ப்பிக்கப்பட்டது.",
-        });
-        form.reset();
+        try {
+            sessionStorage.setItem("submissionData", JSON.stringify(dataToStore));
+            router.push("/summary");
+        } catch (error) {
+            console.error("Could not save to sessionStorage", error);
+             toast({
+                variant: "destructive",
+                title: "Error / பிழை",
+                description: "Could not redirect to summary. Please try again.",
+            });
+        }
       } else {
         toast({
           variant: "destructive",
@@ -218,8 +232,8 @@ export function RequirementForm() {
                       <FormControl>
                         <Checkbox checked={field.value?.includes(item.id)} onCheckedChange={(checked) => (
                             checked
-                              ? field.onChange([...field.value, item.id])
-                              : field.onChange(field.value?.filter((value) => value !== item.id))
+                              ? field.onChange([...(field.value || []), item.id])
+                              : field.onChange((field.value || [])?.filter((value) => value !== item.id))
                           )}
                         />
                       </FormControl>
@@ -282,7 +296,7 @@ export function RequirementForm() {
                     {formOptions.materialType.map((item) => (
                       <FormField key={item.id} control={form.control} name="materialType" render={({ field }) => (
                         <FormItem key={item.id} className="flex flex-row items-start space-x-3 space-y-0">
-                          <FormControl><Checkbox checked={field.value?.includes(item.id)} onCheckedChange={(checked) => checked ? field.onChange([...field.value, item.id]) : field.onChange(field.value?.filter((v) => v !== item.id))} /></FormControl>
+                          <FormControl><Checkbox checked={field.value?.includes(item.id)} onCheckedChange={(checked) => checked ? field.onChange([...(field.value || []), item.id]) : field.onChange((field.value || [])?.filter((v) => v !== item.id))} /></FormControl>
                           <FormLabel className="font-normal">{item.label}</FormLabel>
                         </FormItem>
                       )} />
@@ -299,7 +313,7 @@ export function RequirementForm() {
                     {formOptions.thickness.map((item) => (
                       <FormField key={item.id} control={form.control} name="thickness" render={({ field }) => (
                         <FormItem key={item.id} className="flex flex-row items-start space-x-3 space-y-0">
-                          <FormControl><Checkbox checked={field.value?.includes(item.id)} onCheckedChange={(checked) => checked ? field.onChange([...field.value, item.id]) : field.onChange(field.value?.filter((v) => v !== item.id))} /></FormControl>
+                          <FormControl><Checkbox checked={field.value?.includes(item.id)} onCheckedChange={(checked) => checked ? field.onChange([...(field.value || []), item.id]) : field.onChange((field.value || [])?.filter((v) => v !== item.id))} /></FormControl>
                           <FormLabel className="font-normal">{item.label}</FormLabel>
                         </FormItem>
                       )} />
@@ -341,16 +355,31 @@ export function RequirementForm() {
               </FormItem>
             )} />
             {watchHasDrawings === "yes" && (
-              <FormField control={form.control} name="drawings" render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Upload Files / கோப்புகளைப் பதிவேற்றவும்</FormLabel>
-                  <FormDescription>PDF, DWG, or Image files. Multiple files can be selected.</FormDescription>
-                  <FormControl>
-                    <Input type="file" multiple accept=".pdf,.dwg,.jpg,.jpeg,.png" onChange={(e) => field.onChange(e.target.files)} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )} />
+                <FormField
+                    control={form.control}
+                    name="drawings"
+                    render={({ field }) => {
+                        const { ref, name, onBlur, onChange } = field;
+                        return (
+                            <FormItem>
+                                <FormLabel>Upload Files / கோப்புகளைப் பதிவேற்றவும்</FormLabel>
+                                <FormDescription>PDF, DWG, or Image files. Multiple files can be selected.</FormDescription>
+                                <FormControl>
+                                    <Input
+                                        type="file"
+                                        multiple
+                                        accept=".pdf,.dwg,.jpg,.jpeg,.png"
+                                        ref={ref}
+                                        name={name}
+                                        onBlur={onBlur}
+                                        onChange={(e) => onChange(e.target.files)}
+                                    />
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        );
+                    }}
+                />
             )}
           </CardContent>
         </Card>

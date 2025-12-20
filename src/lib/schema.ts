@@ -3,14 +3,19 @@ import { z } from 'zod';
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 const ACCEPTED_FILE_TYPES = ['.pdf', '.dwg', '.jpg', '.jpeg', '.png'];
 
-const fileSchema = z
-  .any()
-  .refine((files) => files?.length > 0, 'File is required.')
-  .refine((files) => files?.[0]?.size <= MAX_FILE_SIZE, `Max file size is 5MB.`)
+const fileListSchema = z
+  .custom<FileList>()
+  .refine(files => files == null || files.length > 0, {
+    message: 'At least one file is required if you have drawings.',
+  })
+  .refine(files => files == null || Array.from(files).every(file => file.size <= MAX_FILE_SIZE), {
+    message: `Each file size should be less than 5MB.`,
+  })
   .refine(
-    (files) => ACCEPTED_FILE_TYPES.some(type => files?.[0]?.name.endsWith(type)),
+    files => files == null || Array.from(files).every(file => ACCEPTED_FILE_TYPES.some(type => file.name.endsWith(type))),
     'Only .pdf, .dwg, .jpg, .jpeg, .png formats are supported.'
   );
+
 
 export const RequirementFormSchema = z.object({
   customerName: z.string({ required_error: "Customer name is required." }).min(1, "Customer name is required / வாடிக்கையாளர் பெயர் தேவை"),
